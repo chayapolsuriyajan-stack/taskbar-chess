@@ -1,0 +1,17 @@
+# Dependencies — regenerated with `npm install`, never commit (huge binaries)
+node_modules/
+
+# Build output
+build/
+dist/
+out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

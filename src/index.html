@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Taskbar Chess</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="titlebar">
+    <span id="title-label">TASKBAR CHESS</span>
+    <button id="close-btn" title="Hide to tray">×</button>
+  </div>
+
+  <div id="hud-top">
+    <span id="turn-indicator">White to move</span>
+    <span id="stats">W:0 L:0 D:0</span>
+  </div>
+
+  <canvas id="board-canvas"></canvas>
+
+  <div id="banner" class="hidden"></div>
+
+  <div id="hud-bottom">
+    <label id="difficulty-label">
+      Bot:
+      <select id="difficulty-select">
+        <option value="easy">Easy (800)</option>
+        <option value="medium" selected>Medium (1600)</option>
+        <option value="hard">Hard (2200)</option>
+      </select>
+    </label>
+    <button id="undo-btn">Undo</button>
+    <button id="new-game-btn">New Game</button>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
