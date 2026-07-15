@@ -62,6 +62,25 @@ export class ChessEngine {
     return this.chess.history({ verbose: true });
   }
 
+  // Returns an 8x8 board array reflecting the current position with the given
+  // premoves ({from,to}) applied loosely (ignoring legality) — used only to
+  // display queued premoves and to chain multiple premoves.
+  premoveBoard(premoves) {
+    const tmp = new Chess(this.chess.fen());
+    for (const pm of premoves) {
+      const piece = tmp.get(pm.from);
+      if (!piece) continue;
+      tmp.remove(pm.from);
+      tmp.remove(pm.to);
+      try {
+        tmp.put({ type: piece.type, color: piece.color }, pm.to);
+      } catch (e) {
+        /* illegal placement (e.g. pawn on last rank) — skip for display */
+      }
+    }
+    return tmp.board();
+  }
+
   inCheckSquare() {
     if (!this.chess.isCheck()) return null;
     const color = this.chess.turn();

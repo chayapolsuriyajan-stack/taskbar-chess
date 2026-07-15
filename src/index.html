@@ -8,7 +8,37 @@
 <body>
   <div id="titlebar">
     <span id="title-label">TASKBAR CHESS</span>
-    <button id="close-btn" title="Hide to tray">×</button>
+    <div id="titlebar-buttons">
+      <button id="settings-btn" title="Settings">⚙</button>
+      <button id="close-btn" title="Hide to tray">×</button>
+    </div>
+  </div>
+
+  <!-- Settings popover (scale + snap) -->
+  <div id="settings-menu" class="hidden">
+    <div class="settings-section">
+      <div class="settings-heading">Scale</div>
+      <div id="scale-row" class="settings-row">
+        <button class="scale-btn" data-scale="1">1.0x</button>
+        <button class="scale-btn" data-scale="1.5">1.5x</button>
+        <button class="scale-btn" data-scale="2">2.0x</button>
+        <button class="scale-btn" data-scale="3">3.0x</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-heading">Snap to</div>
+      <div id="snap-grid">
+        <button class="snap-btn" data-anchor="tl" title="Top-left">↖</button>
+        <button class="snap-btn" data-anchor="t" title="Top">↑</button>
+        <button class="snap-btn" data-anchor="tr" title="Top-right">↗</button>
+        <button class="snap-btn" data-anchor="l" title="Left">←</button>
+        <button class="snap-btn" data-anchor="c" title="Center">●</button>
+        <button class="snap-btn" data-anchor="r" title="Right">→</button>
+        <button class="snap-btn" data-anchor="bl" title="Bottom-left">↙</button>
+        <button class="snap-btn" data-anchor="b" title="Bottom">↓</button>
+        <button class="snap-btn" data-anchor="br" title="Bottom-right">↘</button>
+      </div>
+    </div>
   </div>
 
   <div id="hud-top">
@@ -30,7 +60,57 @@
       </select>
     </label>
     <button id="undo-btn">Undo</button>
+    <button id="resign-btn" class="hidden">Resign</button>
     <button id="new-game-btn">New Game</button>
+    <button id="menu-btn">Menu</button>
+  </div>
+
+  <!-- Pre-game menu overlay -->
+  <div id="menu-overlay">
+    <!-- Main mode selection -->
+    <div id="menu-main" class="menu-view">
+      <div class="menu-title">TASKBAR CHESS</div>
+      <button id="mode-bot-btn" class="menu-big-btn">♟ vs Bot</button>
+      <button id="mode-lichess-btn" class="menu-big-btn">🌐 vs Player (Lichess)</button>
+    </div>
+
+    <!-- Lichess panel -->
+    <div id="menu-lichess" class="menu-view hidden">
+      <div class="menu-title">vs Player</div>
+
+      <div id="lichess-logged-out">
+        <p class="menu-note">Play a real opponent on Lichess.</p>
+        <button id="lichess-login-btn" class="menu-big-btn">Login with Lichess</button>
+      </div>
+
+      <div id="lichess-logged-in" class="hidden">
+        <p class="menu-note">Logged in as <span id="lichess-username">—</span>
+          <button id="lichess-logout-btn" class="link-btn">(logout)</button>
+        </p>
+
+        <div class="settings-heading">Time control <span class="tc-hint">(Rapid+ only)</span></div>
+        <div id="tc-row" class="settings-row">
+          <button class="tc-btn" data-time="10" data-inc="0" data-default="true">10+0</button>
+          <button class="tc-btn" data-time="10" data-inc="5">10+5</button>
+          <button class="tc-btn" data-time="15" data-inc="10">15+10</button>
+          <button class="tc-btn" data-time="20" data-inc="10">20+10</button>
+          <button class="tc-btn" data-time="30" data-inc="0">30+0</button>
+        </div>
+
+        <label id="rated-label"><input type="checkbox" id="rated-check" /> Rated</label>
+
+        <button id="find-opponent-btn" class="menu-big-btn">Find Opponent</button>
+
+        <div id="seeking-box" class="hidden">
+          <p class="menu-note" id="seeking-text">Searching for an opponent…</p>
+          <button id="cancel-seek-btn">Cancel</button>
+        </div>
+
+        <p class="menu-error hidden" id="lichess-error"></p>
+      </div>
+
+      <button id="lichess-back-btn" class="link-btn">← Back</button>
+    </div>
   </div>
 
   <script type="module" src="app.js"></script>

@@ -16,6 +16,7 @@ const COLORS = {
   legalCapture: 'rgba(200, 50, 40, 0.55)',
   lastMove: 'rgba(255, 241, 130, 0.40)',
   check: 'rgba(210, 40, 40, 0.65)',
+  premove: 'rgba(220, 55, 50, 0.62)', // chess.com-style red premove highlight
   whitePiece: '#ffffff',
   whiteOutline: '#2c2b29',
   blackPiece: '#2c2b29',
@@ -108,7 +109,7 @@ export class Board {
     }
   }
 
-  render(boardState, { selected, legalMoves = [], lastMove, checkSquare } = {}) {
+  render(boardState, { selected, legalMoves = [], lastMove, checkSquare, premoveSquares = [] } = {}) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, BOARD_PX, BOARD_PX);
 
@@ -126,6 +127,10 @@ export class Board {
         }
         if (checkSquare && square === checkSquare) {
           ctx.fillStyle = COLORS.check;
+          ctx.fillRect(col * CELL, row * CELL, CELL, CELL);
+        }
+        if (premoveSquares.includes(square)) {
+          ctx.fillStyle = COLORS.premove;
           ctx.fillRect(col * CELL, row * CELL, CELL, CELL);
         }
         if (selected === square) {

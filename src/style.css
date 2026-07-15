@@ -28,7 +28,13 @@ html, body {
   font-size: 11px;
 }
 
-#close-btn {
+#titlebar-buttons {
+  -webkit-app-region: no-drag;
+  display: flex;
+  gap: 4px;
+}
+
+#settings-btn, #close-btn {
   -webkit-app-region: no-drag;
   background: #3a2a1a;
   color: #ece0c8;
@@ -38,10 +44,81 @@ html, body {
   cursor: pointer;
   font-size: 13px;
   line-height: 1;
+  padding: 0;
+}
+
+#settings-btn:hover {
+  background: #4a3a24;
 }
 
 #close-btn:hover {
   background: #8a2a2a;
+}
+
+/* --- Settings popover --- */
+#settings-menu {
+  position: absolute;
+  top: 30px;
+  right: 6px;
+  z-index: 30;
+  background: #201d18;
+  border: 2px solid #6a4a2a;
+  padding: 8px;
+  width: 150px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+#settings-menu.hidden {
+  display: none;
+}
+
+.settings-section {
+  margin-bottom: 8px;
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-heading {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #b09a6a;
+  margin-bottom: 4px;
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.scale-btn, .tc-btn {
+  flex: 1 1 30%;
+  min-width: 32px;
+  font-size: 10px;
+  padding: 3px 2px;
+}
+
+.scale-btn.active, .tc-btn.active, .snap-btn.active {
+  background: #6a4a2a;
+  border-color: #b08a4a;
+  color: #fff;
+}
+
+#snap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.snap-btn {
+  aspect-ratio: 1 / 1;
+  font-size: 12px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #hud-top {
@@ -109,4 +186,118 @@ select:hover, button:hover {
 
 button:active {
   background: #6a4a2a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- Pre-game menu overlay --- */
+#menu-overlay {
+  position: absolute;
+  top: 30px;               /* below the titlebar */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: #1c1a17;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 10px;
+}
+
+#menu-overlay.hidden {
+  display: none !important;
+}
+
+.menu-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-view.hidden {
+  display: none !important;
+}
+
+.menu-title {
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: #ece0c8;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.menu-big-btn {
+  width: 90%;
+  padding: 10px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.menu-note {
+  font-size: 11px;
+  color: #b09a6a;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.menu-error {
+  font-size: 10px;
+  color: #ff8a7a;
+  text-align: center;
+  max-width: 90%;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #9a8a5a;
+  text-decoration: underline;
+  font-size: 10px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  background: none;
+  color: #ece0c8;
+}
+
+#lichess-logged-in, #lichess-logged-out {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#tc-row {
+  justify-content: center;
+}
+
+.tc-hint {
+  color: #8a7a4a;
+  font-weight: normal;
+  font-size: 9px;
+}
+
+#rated-label {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+#seeking-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
