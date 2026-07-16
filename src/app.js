@@ -229,8 +229,19 @@ function handlePremoveClick(square) {
 
 // When it becomes our turn, play the first queued premove (if still legal).
 function maybeExecutePremove() {
-  if (premoves.length === 0 || gameIsOver()) return;
+  if (gameIsOver()) return;
   if (engine.turn() !== humanColor) return;
+
+  if (premoves.length === 0) {
+    // A piece was picked up (premoveSel) but never given a destination before
+    // our real turn arrived — drop it instead of leaving it looking selected
+    // forever (it would otherwise only clear on a right-click).
+    if (premoveSel) {
+      premoveSel = null;
+      render();
+    }
+    return;
+  }
 
   const pm = premoves[0];
   const legal = engine.movesFrom(pm.from).find((m) => m.to === pm.to);
@@ -408,7 +419,10 @@ function fmtClock(ms) {
 //  Rendering / banners
 // ============================================================
 function render() {
-  const hasPremoves = premoves.length > 0 || premoveSel !== null;
+  // Premove state only ever means anything while it's the opponent's turn —
+  // never let a stale queue/pick leak red highlights into our own turn.
+  const isOpponentTurn = mode && engine.turn() !== humanColor;
+  const hasPremoves = isOpponentTurn && (premoves.length > 0 || premoveSel !== null);
   const boardState = hasPremoves ? engine.premoveBoard(premoves) : engine.board();
   const premoveSquares = [];
   for (const pm of premoves) premoveSquares.push(pm.from, pm.to);

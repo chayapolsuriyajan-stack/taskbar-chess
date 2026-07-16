@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-lichess.js\"",
+            "timeout": 15,
+            "statusMessage": "Checking token-handling guard..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/syntax-check.js\"",
+            "timeout": 30,
+            "statusMessage": "Syntax-checking edited file..."
+          }
+        ]
+      }
+    ]
+  }
+}
