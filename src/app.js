@@ -109,6 +109,7 @@ async function init() {
 function showMenu() {
   mode = null;
   expectingLichessGame = false;
+  clearPremoves();
   window.chessAPI.lichessCancelSeek().catch(() => {});
   window.chessAPI.setAutoHide(true);
 
@@ -126,6 +127,7 @@ function startBotGame() {
   board.flipped = false;
   engine.reset();
   selector.reset();
+  clearPremoves();
   lastMove = null;
   botThinking = false;
   lichessGameId = null;
@@ -169,31 +171,90 @@ function applyLichessStatus(st) {
 //  Move input (both modes)
 // ============================================================
 function handleSquareClick(square) {
-  if (mode === 'bot') {
-    if (botThinking || engine.isGameOver() || engine.turn() !== humanColor) return;
-    const result = selector.handleSquareClick(square);
-    if (result.type === 'move' && result.move) {
-      lastMove = { from: result.move.from, to: result.move.to };
-      render();
+  if (!mode || gameIsOver()) return;
+
+  // Opponent to move → build premoves instead of moving.
+  if (engine.turn() !== humanColor) {
+    handlePremoveClick(square);
+    return;
+  }
+
+  // Our turn → normal move.
+  const result = selector.handleSquareClick(square);
+  if (result.type === 'move' && result.move) {
+    lastMove = { from: result.move.from, to: result.move.to };
+    render();
+    if (mode === 'bot') {
       if (checkGameOver()) return;
       requestBotMove();
-      return;
-    }
-    render();
-  } else if (mode === 'lichess') {
-    if (lichessOver || engine.turn() !== humanColor) return;
-    const result = selector.handleSquareClick(square);
-    if (result.type === 'move' && result.move) {
-      lastMove = { from: result.move.from, to: result.move.to };
-      render();
-      const uci = toUci(result.move);
-      window.chessAPI.lichessMove(lichessGameId, uci).catch(() => {
-        // The game-state stream will re-sync the authoritative position.
-        showBanner('Move rejected', false);
+    } else if (mode === 'lichess') {
+      window.chessAPI.lichessMove(lichessGameId, toUci(result.move)).catch(() => {
+        showBanner('Move rejected', false); // stream re-syncs the true position
       });
-      return;
     }
+    return;
+  }
+  render();
+}
+
+// Build/extend the premove queue while it's the opponent's turn.
+function handlePremoveClick(square) {
+  const shadow = engine.premoveBoard(premoves);
+  const pieceAt = (sq) => {
+    const { row, col } = squareToRC(sq);
+    return shadow[row][col];
+  };
+
+  if (!premoveSel) {
+    const p = pieceAt(square);
+    if (p && p.color === humanColor) premoveSel = square;
     render();
+    return;
+  }
+  if (square === premoveSel) {
+    premoveSel = null;
+    render();
+    return;
+  }
+  const p = pieceAt(square);
+  if (p && p.color === humanColor) {
+    premoveSel = square; // switch selected piece
+    render();
+    return;
+  }
+  premoves.push({ from: premoveSel, to: square });
+  premoveSel = null;
+  render();
+}
+
+// When it becomes our turn, play the first queued premove (if still legal).
+function maybeExecutePremove() {
+  if (premoves.length === 0 || gameIsOver()) return;
+  if (engine.turn() !== humanColor) return;
+
+  const pm = premoves[0];
+  const legal = engine.movesFrom(pm.from).find((m) => m.to === pm.to);
+  if (!legal) {
+    clearPremoves(); // illegal premove cancels the whole chain (chess.com behaviour)
+    render();
+    return;
+  }
+  premoves.shift();
+  const promotion = legal.piece === 'p' && (pm.to[1] === '8' || pm.to[1] === '1') ? 'q' : undefined;
+  const result = engine.move({ from: pm.from, to: pm.to, promotion });
+  if (!result) {
+    clearPremoves();
+    render();
+    return;
+  }
+  lastMove = { from: result.from, to: result.to };
+  selector.reset();
+  render();
+
+  if (mode === 'bot') {
+    if (!checkGameOver()) requestBotMove();
+  } else if (mode === 'lichess') {
+    window.chessAPI.lichessMove(lichessGameId, toUci(result)).catch(() => showBanner('Move rejected', false));
   }
 }
 
@@ -217,7 +278,7 @@ async function requestBotMove() {
   } finally {
     botThinking = false;
     render();
-    checkGameOver();
+    if (!checkGameOver()) maybeExecutePremove();
   }
 }
 
@@ -262,6 +323,7 @@ function enterLichessGame(gs) {
   humanColor = gs.color === 'black' ? 'b' : 'w';
   lichessInitialFen = gs.initialFen || null;
   board.flipped = humanColor === 'b';
+  clearPremoves();
 
   menuOverlay.classList.add('hidden');
   difficultyLabel.classList.add('hidden');
@@ -292,7 +354,9 @@ function handleLichessGameState(gs) {
 
   if (gs.status && gs.status !== 'started' && gs.status !== 'created') {
     handleLichessGameOver(gs);
+    return;
   }
+  maybeExecutePremove();
 }
 
 function applyMovesString(movesStr) {
@@ -344,11 +408,18 @@ function fmtClock(ms) {
 //  Rendering / banners
 // ============================================================
 function render() {
-  board.render(engine.board(), {
-    selected: selector.selected,
-    legalMoves: selector.legalMoves,
+  const hasPremoves = premoves.length > 0 || premoveSel !== null;
+  const boardState = hasPremoves ? engine.premoveBoard(premoves) : engine.board();
+  const premoveSquares = [];
+  for (const pm of premoves) premoveSquares.push(pm.from, pm.to);
+  if (premoveSel) premoveSquares.push(premoveSel);
+
+  board.render(boardState, {
+    selected: engine.turn() === humanColor ? selector.selected : null,
+    legalMoves: engine.turn() === humanColor ? selector.legalMoves : [],
     lastMove,
-    checkSquare: engine.inCheckSquare()
+    checkSquare: hasPremoves ? null : engine.inCheckSquare(),
+    premoveSquares
   });
 
   if (mode === 'lichess' && !lichessOver) {
@@ -511,9 +582,19 @@ undoBtn.addEventListener('click', () => {
   engine.undo(); // bot reply
   engine.undo(); // player move
   selector.reset();
+  clearPremoves();
   lastMove = null;
   hideBanner(true);
   render();
+});
+
+// Right-click anywhere on the board cancels all queued premoves.
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (premoves.length > 0 || premoveSel) {
+    clearPremoves();
+    render();
+  }
 });
 
 newGameBtn.addEventListener('click', () => {
@@ -531,3 +612,11 @@ closeBtn.addEventListener('click', () => {
 });
 
 init();
+
+// Debug/testing handle (read-only inspection of game state).
+window.__chess = {
+  get mode() { return mode; },
+  get premoves() { return premoves.slice(); },
+  get fen() { return engine.fen(); },
+  get turn() { return engine.turn(); }
+};
