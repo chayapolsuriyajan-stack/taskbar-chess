@@ -20,6 +20,7 @@ const settingsBtn = document.getElementById('settings-btn');
 const settingsMenu = document.getElementById('settings-menu');
 const scaleButtons = [...document.querySelectorAll('.scale-btn')];
 const snapButtons = [...document.querySelectorAll('.snap-btn')];
+const pinCheck = document.getElementById('pin-check');
 
 const menuOverlay = document.getElementById('menu-overlay');
 const menuMain = document.getElementById('menu-main');
@@ -480,6 +481,8 @@ async function initSettings() {
   markActiveScale(scale);
   const anchor = await window.chessAPI.getStore('snapAnchor');
   if (anchor) markActiveSnap(anchor);
+  const pinned = await window.chessAPI.getStore('alwaysOnTop');
+  pinCheck.checked = !!pinned;
   const def = tcButtons.find((b) => b.dataset.default === 'true') || tcButtons[0];
   if (def) {
     selectedTC = { time: parseFloat(def.dataset.time), inc: parseInt(def.dataset.inc, 10) };
@@ -524,6 +527,9 @@ snapButtons.forEach((btn) => {
     await window.chessAPI.snapWindow(btn.dataset.anchor);
     markActiveSnap(btn.dataset.anchor);
   });
+});
+pinCheck.addEventListener('change', () => {
+  window.chessAPI.setPinned(pinCheck.checked);
 });
 
 modeBotBtn.addEventListener('click', startBotGame);

@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('chessAPI', {
   setScale: (scale) => ipcRenderer.invoke('window:setScale', scale),
   snapWindow: (anchor) => ipcRenderer.invoke('window:snap', anchor),
   setAutoHide: (value) => ipcRenderer.invoke('window:setAutoHide', value),
+  setPinned: (value) => ipcRenderer.invoke('window:setPinned', value),
 
   // Bot (local Stockfish)
   getBotMove: (fen, difficulty) => ipcRenderer.invoke('bot:getMove', { fen, difficulty }),

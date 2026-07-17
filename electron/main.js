@@ -11,6 +11,7 @@ const store = new Store({
     windowPosition: null,
     snapAnchor: null,
     scale: 1.0,
+    alwaysOnTop: false,
     difficulty: 'medium',
     stats: { wins: 0, losses: 0, draws: 0 }
   }
@@ -20,6 +21,12 @@ let tray = null;
 let win = null;
 let autoHide = true;
 let suppressMovedClear = false;
+// User preference (persisted): keep the window visible even when it loses
+// focus. Independent of — and overrides — the temporary autoHide=false
+// windows used during OAuth login / a live Lichess game. The BrowserWindow's
+// `alwaysOnTop` z-order flag is separately always on; this only controls
+// whether losing focus hides the window.
+let pinned = !!store.get('alwaysOnTop');
 
 const lichess = new LichessClient(store, () => win);
 
@@ -154,6 +161,7 @@ function createWindow() {
   });
 
   win.on('blur', () => {
+    if (pinned) return;
     if (autoHide && !win.webContents.isDevToolsFocused()) {
       win.hide();
     }
@@ -239,6 +247,12 @@ ipcMain.handle('window:snap', (_event, anchor) => {
 ipcMain.handle('window:setAutoHide', (_event, value) => {
   autoHide = !!value;
   return autoHide;
+});
+
+ipcMain.handle('window:setPinned', (_event, value) => {
+  pinned = !!value;
+  store.set('alwaysOnTop', pinned);
+  return pinned;
 });
 
 // --- Bot IPC ---

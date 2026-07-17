@@ -295,6 +295,15 @@ button:active {
   cursor: pointer;
 }
 
+#pin-label {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: #ece0c8;
+}
+
 #seeking-box {
   display: flex;
   flex-direction: column;
